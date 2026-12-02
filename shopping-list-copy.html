@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>רשימת קניות (עותק)</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--tx:#1b2420;--mut:#6b7872;--ac:#1f9d6b;--acx:#fff;--line:#e3e8e5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121715;--card:#1b2320;--tx:#e8efeb;--mut:#92a29a;--ac:#3cc88c;--acx:#06281b;--line:#2b3631;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121715;--card:#1b2320;--tx:#e8efeb;--mut:#92a29a;--ac:#3cc88c;--acx:#06281b;--line:#2b3631;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 Heebo,system-ui,"Segoe UI",Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button{font:inherit;color:inherit;cursor:pointer}
+main{max-width:560px;margin:0 auto;padding:0 14px 40px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:14px 0 8px}
+h1{margin:0;font-size:22px}
+#st,#cnt{color:var(--mut);font-size:13px}
+.top{flex-wrap:wrap}
+#unm{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 10px;font-size:13px;margin-inline-start:6px}
+[hidden]{display:none!important}
+.hdl{flex:none;width:20px;text-align:center;color:var(--mut);font-size:18px;letter-spacing:-3px;line-height:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.ttl{cursor:text}
+.ed{width:100%;padding:6px 8px;border-radius:8px}
+.sec.empty{display:none}
+#list.drag .sec.empty{display:block;min-height:46px}
+.sec{border-radius:12px}
+.sec.over{background:rgba(31,157,107,.15);background:color-mix(in srgb,var(--ac) 18%,transparent);outline:2px dashed var(--ac);outline-offset:2px}
+.lift{opacity:.3}
+.ghost{box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:.95}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.prog{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+#bar{height:100%;background:var(--ac);width:0;transition:width .3s}
+form{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+#nm{flex:1;min-width:0}
+.add{background:var(--ac);color:var(--acx);border:0;border-radius:12px;padding:0 18px;font-weight:700}
+#cat{width:100%;font-size:14px;color:var(--mut)}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+#chips button{flex:none;white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px}
+h2{font-size:14px;color:var(--mut);margin:18px 0 6px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:6px}
+.chk{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--ac);background:none;color:var(--acx);font-weight:700;font-size:15px;padding:0}
+.done .chk{background:var(--ac)}
+.done .nm span{text-decoration:line-through;color:var(--mut)}
+.nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.nm small{color:var(--mut);font-size:12px}
+.qty{display:flex;align-items:center;gap:2px}
+.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:18px;padding:0}
+.qty b{min-width:22px;text-align:center}
+.x{background:none;border:0;color:var(--mut);font-size:22px;padding:0 4px}
+.clr{width:100%;margin-top:6px;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.empty{text-align:center;color:var(--mut);margin:40px 0}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+@media print{#chips,form,.prog,#st,#unm,.hdl,.qty button,.x,.clr,#toast{display:none!important}header{position:static}body::before{display:none}html:root:not(.x){--bg:#fff;--card:#fff;--tx:#000;--mut:#444;--line:#ccc}.row{break-inside:avoid;border-radius:0}.sec.empty{display:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top"><h1>🛒 רשימת קניות</h1><span><span id="cnt"></span> <button id="unm" type="button" hidden>↺ נקה סימונים</button></span></div>
+  <div id="st"></div>
+  <div class="prog"><div id="bar"></div></div>
+  <form id="f" autocomplete="off">
+    <input id="nm" placeholder="מה להוסיף? למשל: חלב 2" enterkeyhint="done">
+    <button class="add" type="submit">הוספה</button>
+    <select id="cat"></select>
+  </form>
+  <div id="chips"></div>
+</header>
+<div id="list"></div>
+</main>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const h=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p){k.startsWith('on')?e.addEventListener(k.slice(2),p[k]):e.setAttribute(k,p[k])}e.append(...c);return e};
+const CATS=[
+['❄️','קפואים','קפוא'],
+['👶','תינוקות וילדים','תינוק טיטול נוטרילון מוצץ מוצצים החתלה הנקה מטרנה'],
+['🥬','ירקות ופירות','עגבני מלפפון בצל שום גזר תפו תפוז בננ לימון אבוקדו חסה פלפל בטטה קישוא חציל פטרוזיל כוסברה נענע ענבים אבטיח מלון תות אגס ברוקולי כרוב ירק פרי פטריות'],
+['🥛','חלב וביצים','חלב גבינ שמנת יוגורט ביצ חמאה קוטג לבנה מעדן מוצרלה קשקבל'],
+['🍗','בשר ודגים','עוף חזה שניצל בשר קציצ נקניק סלמון דגים שוקיים כנפיים אנטריקוט טחון המבורגר הודו'],
+['🍞','לחם ומאפים','לחם פיתה חלה בגט לחמני עוגה עוגיות טורטייה מאפה בורקס קרואסון'],
+['🍿','חטיפים וממתקים','חטיף במבה ביסלי צ׳יפס פופקורן אגוז שקד סוכריות ממתק גלידה וופל שוקולד'],
+['🥤','משקאות','מים קולה סודה מיץ בירה יין משקה שתיה'],
+['🧴','היגיינה וטיפוח','שמפו משחת מברשת דאודורנט תחבושת תחתוניות גילוח אוזניים ידיים רחצה קרם ויטמין'],
+['🧽','ניקיון ובית','סבון כלים נייר מגבו אקונומיקה כביסה מרכך מטליות שקיות ספוג מגבת מנקה טישו ניילון זבל מדיח גפרורים אסלה'],
+['🧂','תבלינים ואפייה','קמח סוכר מלח תבלין כורכום פפריקה כמון שמרים אפיה אפייה קוקוס פודינג בסקוויט'],
+['🥫','מזווה','אורז פסטה ספגטי שמן קטשופ שימור חומוס טחינה עדשים קורנפלקס דגנים רוטב מיונז חרדל קפה תה דבש ריבה קטניות קוסקוס טונה פתיתים מצות'],
+['🎂','יומולדת ואירוח','יומולדת נרות בלונים צלחות כפיות מפות'],
+['📦','אחר','']
+];
+const POP=['חלב','ביצים','לחם','עגבניות','מלפפונים','בננות','גבינה צהובה','שמנת','חמאה','חזה עוף','אורז','פסטה','שמן זית','קפה','מים','נייר טואלט','סבון כלים','יוגורט','תפוחי אדמה','בצל'];
+const detect=n=>{for(const c of CATS)if(c[2]&&c[2].split(' ').some(k=>n.includes(k)))return c[1];return 'אחר'};
+const SEED=[{"id":"s1","name":"עגבניות קצת","cat":"ירקות ופירות","ts":1},{"id":"s2","name":"עגבניות שרי","cat":"ירקות ופירות","ts":2},{"id":"s3","name":"מלפפונים","cat":"ירקות ופירות","ts":3},{"id":"s4","name":"גמבה","cat":"ירקות ופירות","ts":4},{"id":"s5","name":"אבוקדו","cat":"ירקות ופירות","ts":5},{"id":"s6","name":"תפוחי אדמה","cat":"ירקות ופירות","ts":6},{"id":"s7","name":"בטטה","cat":"ירקות ופירות","ts":7},{"id":"s8","name":"חסה","cat":"ירקות ופירות","ts":8},{"id":"s9","name":"חסה לאליק אם באלך","cat":"ירקות ופירות","ts":9},{"id":"s10","name":"לימון","cat":"ירקות ופירות","ts":10},{"id":"s11","name":"גזר","cat":"ירקות ופירות","ts":11},{"id":"s12","name":"בצל","cat":"ירקות ופירות","ts":12},{"id":"s13","name":"בצל סגול","cat":"ירקות ופירות","ts":13},{"id":"s14","name":"בצל ירוק","cat":"ירקות ופירות","ts":14},{"id":"s15","name":"כוסברה","cat":"ירקות ופירות","ts":15},{"id":"s16","name":"פלפל חריף","cat":"ירקות ופירות","ts":16},{"id":"s17","name":"קישוא","cat":"ירקות ופירות","ts":17},{"id":"s18","name":"חציל לשבת","cat":"ירקות ופירות","ts":18},{"id":"s19","name":"סלרי","cat":"ירקות ופירות","ts":19},{"id":"s20","name":"שומר","cat":"ירקות ופירות","ts":20},{"id":"s21","name":"תפוחים אדומים","cat":"ירקות ופירות","ts":21},{"id":"s22","name":"תפוח ירוק","cat":"ירקות ופירות","ts":22},{"id":"s23","name":"מארז פירות יבשים","cat":"חטיפים וממתקים","ts":23},{"id":"s24","name":"אגס קצת","cat":"ירקות ופירות","ts":24},{"id":"s25","name":"פטריות טריות","cat":"ירקות ופירות","ts":25},{"id":"s26","name":"אפרסק","cat":"ירקות ופירות","ts":26},{"id":"s27","name":"ענבים","cat":"ירקות ופירות","ts":27},{"id":"s28","name":"אבטיח","cat":"ירקות ופירות","ts":28},{"id":"s29","name":"תותים","cat":"ירקות ופירות","ts":29},{"id":"s30","name":"פטרוזיליה מיובשת","cat":"תבלינים ואפייה","ts":30},{"id":"s31","name":"פטרוזיליה","cat":"ירקות ופירות","ts":31},{"id":"s32","name":"בננות, מוכנות וקצת פחות","cat":"ירקות ופירות","ts":32},{"id":"s33","name":"שום","cat":"ירקות ופירות","ts":33},{"id":"s34","name":"פלפל שחור","cat":"תבלינים ואפייה","ts":34},{"id":"s35","name":"כורכום","cat":"תבלינים ואפייה","ts":35},{"id":"s36","name":"מלח לימון","cat":"תבלינים ואפייה","ts":36},{"id":"s37","name":"פפריקה","cat":"תבלינים ואפייה","ts":37},{"id":"s38","name":"כמון","cat":"תבלינים ואפייה","ts":38},{"id":"s39","name":"שומשום","cat":"תבלינים ואפייה","ts":39},{"id":"s40","name":"קרקרים מלוחים קטנים","cat":"חטיפים וממתקים","ts":40},{"id":"s41","name":"ביצים","cat":"חלב וביצים","ts":41},{"id":"s42","name":"חלב","cat":"חלב וביצים","ts":42},{"id":"s43","name":"חלב 1%","cat":"חלב וביצים","ts":43},{"id":"s44","name":"צפתית","cat":"חלב וביצים","ts":44},{"id":"s45","name":"גיל/אשל","cat":"חלב וביצים","ts":45},{"id":"s46","name":"גמדים","cat":"חלב וביצים","ts":46},{"id":"s47","name":"דניאלה","qty":4,"cat":"חלב וביצים","ts":47},{"id":"s48","name":"מעדנים","cat":"חלב וביצים","ts":48},{"id":"s49","name":"יוגורטים בטעם פירות","cat":"חלב וביצים","ts":49},{"id":"s50","name":"גבינה צהובה","cat":"חלב וביצים","ts":50},{"id":"s51","name":"גבינה לבנה גדולה","cat":"חלב וביצים","ts":51},{"id":"s52","name":"גאודה","cat":"חלב וביצים","ts":52},{"id":"s53","name":"גבינת שמנת","cat":"חלב וביצים","ts":53},{"id":"s54","name":"גבינות למיניהן ליומולדת","cat":"חלב וביצים","ts":54},{"id":"s55","name":"חמאה","cat":"חלב וביצים","ts":55},{"id":"s56","name":"מחמאה","cat":"חלב וביצים","ts":56},{"id":"s57","name":"גבינה צהובה מגורדת","cat":"חלב וביצים","ts":57},{"id":"s58","name":"בולגרית","cat":"חלב וביצים","ts":58},{"id":"s59","name":"קוטג","cat":"חלב וביצים","ts":59},{"id":"s60","name":"ריקוטה","cat":"חלב וביצים","ts":60},{"id":"s61","name":"מוצרלה","cat":"חלב וביצים","ts":61},{"id":"s62","name":"שמנת לפסטה","cat":"חלב וביצים","ts":62},{"id":"s63","name":"אינסטנט פודינג וניל","cat":"תבלינים ואפייה","ts":63},{"id":"s64","name":"קצפת צמחית","cat":"חלב וביצים","ts":64},{"id":"s65","name":"פסטה פנה וארוכה ליומולדת","cat":"מזווה","ts":65},{"id":"s66","name":"רביולי ליומולדת","cat":"מזווה","ts":66},{"id":"s67","name":"מלאווח רגיל","cat":"קפואים","done":false,"ts":67},{"id":"s68","name":"גחנון","cat":"קפואים","ts":68},{"id":"s69","name":"בצק פריך מתוק (אליה רוצה להכין עוגיות)","cat":"קפואים","ts":69},{"id":"s70","name":"שוקיים - תקנה נגמרו","cat":"בשר ודגים","ts":70},{"id":"s71","name":"פרגיות","cat":"בשר ודגים","ts":71},{"id":"s72","name":"שווארמה הודו נקבה טחון לקציצות","cat":"בשר ודגים","ts":72},{"id":"s73","name":"סלמון","cat":"בשר ודגים","ts":73},{"id":"s74","name":"דג קפוא מושט","cat":"קפואים","ts":74},{"id":"s75","name":"דג טונה","cat":"בשר ודגים","ts":75},{"id":"s76","name":"פיציות","cat":"קפואים","ts":76},{"id":"s77","name":"בורקס גבינה","cat":"קפואים","ts":77},{"id":"s78","name":"שניצל ברוקולי, תקנה נגמר","cat":"קפואים","ts":78},{"id":"s79","name":"שניצל עוף קפוא","cat":"קפואים","ts":79},{"id":"s80","name":"אפונה וגזר קפוא","cat":"קפואים","ts":80},{"id":"s81","name":"אפונה יבשה","cat":"מזווה","ts":81},{"id":"s82","name":"שעועית ירוקה","cat":"ירקות ופירות","ts":82},{"id":"s83","name":"ציפס קפוא","cat":"קפואים","ts":83},{"id":"s84","name":"שמן","cat":"מזווה","ts":84},{"id":"s85","name":"שמן זית","cat":"מזווה","ts":85},{"id":"s86","name":"נייר אפייה","cat":"ניקיון ובית","ts":86},{"id":"s87","name":"שקיות אוכל גדולות","cat":"ניקיון ובית","ts":87},{"id":"s88","name":"שקיות אוכל","cat":"ניקיון ובית","ts":88},{"id":"s89","name":"שמרים","cat":"תבלינים ואפייה","ts":89},{"id":"s90","name":"אבקת אפייה","cat":"תבלינים ואפייה","ts":90},{"id":"s91","name":"גרנולה פירות (תשים לב שזה גרנולה ולא מוזלי)","cat":"מזווה","ts":91},{"id":"s92","name":"סוכריות לעוגה","cat":"תבלינים ואפייה","ts":92},{"id":"s93","name":"קוקוס לקישוט","cat":"תבלינים ואפייה","ts":93},{"id":"s94","name":"כוסות לשתייה חמה","cat":"ניקיון ובית","ts":94},{"id":"s95","name":"כוסות לשתייה קרה","cat":"ניקיון ובית","ts":95},{"id":"s96","name":"ניילון נצמד","cat":"ניקיון ובית","ts":96},{"id":"s97","name":"נייר כסף","cat":"ניקיון ובית","ts":97},{"id":"s98","name":"קמח מנופה","cat":"תבלינים ואפייה","ts":98},{"id":"s99","name":"קמח מלא","cat":"תבלינים ואפייה","ts":99},{"id":"s100","name":"מצות","cat":"מזווה","ts":100},{"id":"s101","name":"פסטה מסולסלת","cat":"מזווה","ts":101},{"id":"s102","name":"פסטה ארוכה","cat":"מזווה","ts":102},{"id":"s103","name":"דפי לזניה","cat":"מזווה","ts":103},{"id":"s104","name":"אטריות דקות למרק","cat":"מזווה","ts":104},{"id":"s105","name":"לחם פרוס רגיל","cat":"לחם ומאפים","ts":105},{"id":"s106","name":"פיתות","cat":"לחם ומאפים","ts":106},{"id":"s107","name":"לחם פרוס כוסמין","cat":"לחם ומאפים","ts":107},{"id":"s108","name":"רוטב של ילדים לפסטה","cat":"מזווה","ts":108},{"id":"s109","name":"טחינה לחיץ","cat":"מזווה","ts":109},{"id":"s110","name":"שיבולת שועל דקה - תקנה בבקשה","cat":"מזווה","ts":110},{"id":"s111","name":"פריכיות","cat":"מזווה","ts":111},{"id":"s112","name":"קוסקוס מוכן","cat":"מזווה","ts":112},{"id":"s113","name":"אורז","cat":"מזווה","ts":113},{"id":"s114","name":"פתיתים","cat":"מזווה","ts":114},{"id":"s115","name":"דבש","cat":"מזווה","ts":115},{"id":"s116","name":"טונה","cat":"מזווה","ts":116},{"id":"s117","name":"מלח","cat":"תבלינים ואפייה","ts":117},{"id":"s118","name":"ממרח שוקולד נגמר","cat":"מזווה","ts":118},{"id":"s119","name":"ממרח תמרים","cat":"מזווה","ts":119},{"id":"s120","name":"חטיפי אנרגיה (לא מצופים שוקולד)","cat":"חטיפים וממתקים","ts":120},{"id":"s121","name":"חלווה - חלוות קטנות נגמרו","cat":"חטיפים וממתקים","ts":121},{"id":"s122","name":"קטשופ","cat":"מזווה","ts":122},{"id":"s123","name":"רוטב פיצה לטוסט","cat":"מזווה","ts":123},{"id":"s124","name":"חומוס","cat":"מזווה","ts":124},{"id":"s125","name":"זיתים בשימורים ירוקים - נגמר","cat":"מזווה","ts":125},{"id":"s126","name":"זיתי קלמטה","cat":"מזווה","ts":126},{"id":"s127","name":"מלפפון חמוץ","cat":"מזווה","ts":127},{"id":"s128","name":"תירס","cat":"מזווה","ts":128},{"id":"s129","name":"חומוס שימורים","cat":"מזווה","ts":129},{"id":"s130","name":"פטריות שימורים","cat":"מזווה","ts":130},{"id":"s131","name":"עגבניות מרוסקות","cat":"מזווה","ts":131},{"id":"s132","name":"רסק עגבניות","cat":"מזווה","ts":132},{"id":"s133","name":"רוטב לפיצה","cat":"מזווה","ts":133},{"id":"s134","name":"רוטב ללזניה","cat":"מזווה","ts":134},{"id":"s135","name":"שוקולית - מה שבבית פג תוקף","cat":"מזווה","ts":135},{"id":"s136","name":"אינסטנט פודינג","cat":"תבלינים ואפייה","ts":136},{"id":"s137","name":"נס קפה","cat":"משקאות","ts":137},{"id":"s138","name":"קפסולות","cat":"משקאות","ts":138},{"id":"s139","name":"וופלים/עוגיות","cat":"חטיפים וממתקים","ts":139},{"id":"s140","name":"עוגיות חיוכים","cat":"חטיפים וממתקים","ts":140},{"id":"s141","name":"בראוניז","cat":"חטיפים וממתקים","ts":141},{"id":"s142","name":"פפושדו","cat":"חטיפים וממתקים","ts":142},{"id":"s143","name":"פירות הלל בשקיות קטנות (אתה יודע איזה)","cat":"תינוקות וילדים","ts":143},{"id":"s144","name":"ירקות מטרנה הלל","cat":"תינוקות וילדים","ts":144},{"id":"s145","name":"פירות מטרנה הלל - שוב","cat":"תינוקות וילדים","ts":145},{"id":"s146","name":"חטיפים","cat":"חטיפים וממתקים","ts":146},{"id":"s147","name":"במבות","cat":"חטיפים וממתקים","ts":147},{"id":"s148","name":"בקבוקי שתייה ומים ליומולדת (או שתביא מאבא שלך)","cat":"משקאות","ts":148},{"id":"s149","name":"טרופיות","cat":"משקאות","ts":149},{"id":"s150","name":"קורנפלקס צהוב","cat":"מזווה","ts":150},{"id":"s151","name":"קורנפלקס שווה לפסח","cat":"מזווה","ts":151},{"id":"s152","name":"קורנפלקס מתוק","cat":"מזווה","ts":152},{"id":"s153","name":"סודה","cat":"משקאות","ts":153},{"id":"s154","name":"בסקוויטים לעוגה","cat":"תבלינים ואפייה","ts":154},{"id":"s155","name":"בייגלה נגמר","cat":"חטיפים וממתקים","ts":155},{"id":"s156","name":"קיסמים","cat":"יומולדת ואירוח","ts":156},{"id":"s157","name":"טיטולים מידה 6","cat":"תינוקות וילדים","ts":157},{"id":"s158","name":"נוטרילון שלב 2","cat":"תינוקות וילדים","ts":158},{"id":"s159","name":"מגבונים לאיפור","cat":"היגיינה וטיפוח","ts":159},{"id":"s160","name":"מגבונים לתינוקות","cat":"תינוקות וילדים","ts":160},{"id":"s161","name":"מולטי ויטמין","cat":"היגיינה וטיפוח","ts":161},{"id":"s162","name":"מוצצים","cat":"תינוקות וילדים","ts":162},{"id":"s163","name":"משטחי החתלה","cat":"תינוקות וילדים","ts":163},{"id":"s164","name":"מגבונים רגילים לניקיון - נגמר","cat":"ניקיון ובית","ts":164},{"id":"s165","name":"סרקל","cat":"אחר","ts":165},{"id":"s166","name":"סכיני גילוח - ורודים חבילה גדולה","cat":"היגיינה וטיפוח","ts":166},{"id":"s167","name":"תחתוניות דחוף","cat":"היגיינה וטיפוח","ts":167},{"id":"s168","name":"תחבושות למחזור","cat":"היגיינה וטיפוח","ts":168},{"id":"s169","name":"רפידות הנקה","cat":"תינוקות וילדים","ts":169},{"id":"s170","name":"מגבונים 99","cat":"ניקיון ובית","ts":170},{"id":"s171","name":"מגבונים לניקוי רצפה","cat":"ניקיון ובית","ts":171},{"id":"s172","name":"מגבונים לניקוי כללי","cat":"ניקיון ובית","ts":172},{"id":"s173","name":"חומר לניקוי קומקום","cat":"ניקיון ובית","ts":173},{"id":"s174","name":"מקלות אוזניים תינוקות נגמר","cat":"תינוקות וילדים","ts":174},{"id":"s175","name":"מקלות אוזניים בשבילנו","cat":"היגיינה וטיפוח","ts":175},{"id":"s176","name":"שמפו","cat":"היגיינה וטיפוח","ts":176},{"id":"s177","name":"ספריי עובש","cat":"ניקיון ובית","ts":177},{"id":"s178","name":"דאודורנט גולה","cat":"היגיינה וטיפוח","ts":178},{"id":"s179","name":"מרכך לשיער בשבילי","cat":"היגיינה וטיפוח","ts":179},{"id":"s180","name":"שמפו לשיער הלל","cat":"תינוקות וילדים","ts":180},{"id":"s181","name":"תחליב רחצה לתינוקות הלל נגמר","cat":"תינוקות וילדים","ts":181},{"id":"s182","name":"קצף בועות אמבטיה אליה","cat":"תינוקות וילדים","ts":182},{"id":"s183","name":"שמפו לאליה","cat":"תינוקות וילדים","ts":183},{"id":"s184","name":"מברשות שיניים מבוגרים","cat":"היגיינה וטיפוח","ts":184},{"id":"s185","name":"מברשת שיניים חשמלית אליה המברשת עצמה שלמעלה","cat":"תינוקות וילדים","ts":185},{"id":"s186","name":"מברשת שיניים להלל - חשמלית אם יש","cat":"תינוקות וילדים","ts":186},{"id":"s187","name":"מברשת שיניים לאליה לפסח","cat":"תינוקות וילדים","ts":187},{"id":"s188","name":"תחליב רחצה בשבילנו","cat":"היגיינה וטיפוח","ts":188},{"id":"s189","name":"שמפו האד אנד שולדרס","cat":"היגיינה וטיפוח","ts":189},{"id":"s190","name":"סבון ידיים","cat":"היגיינה וטיפוח","ts":190},{"id":"s191","name":"קרם לשיער לתינוקות","cat":"תינוקות וילדים","ts":191},{"id":"s192","name":"קרם גוף לתינוק - בשביל גברת עוברית","cat":"תינוקות וילדים","ts":192},{"id":"s193","name":"סבון אסלה - סנובון","cat":"ניקיון ובית","ts":193},{"id":"s194","name":"גפרורים","cat":"ניקיון ובית","ts":194},{"id":"s195","name":"משחת שיניים להלל תשים לב לגיל","cat":"תינוקות וילדים","ts":195},{"id":"s196","name":"משחת שיניים אליה לגיל שנתיים פלוס","cat":"תינוקות וילדים","ts":196},{"id":"s197","name":"משחת שיניים מרידול","cat":"היגיינה וטיפוח","ts":197},{"id":"s198","name":"קיסמי שיניים","cat":"היגיינה וטיפוח","ts":198},{"id":"s199","name":"נוזל אסלות ירוק - תקנה בבקשה","cat":"ניקיון ובית","ts":199},{"id":"s200","name":"מסיר עובש יעקבי","cat":"ניקיון ובית","ts":200},{"id":"s201","name":"אייר וויק","cat":"ניקיון ובית","ts":201},{"id":"s202","name":"מטהר אוויר לשירותים","cat":"ניקיון ובית","ts":202},{"id":"s203","name":"נוזל רצפה - רצפז","cat":"ניקיון ובית","ts":203},{"id":"s204","name":"ספריי אקונומיקה לאמבטיה ולשירותים","cat":"ניקיון ובית","ts":204},{"id":"s205","name":"ספריי אקונומיקה לכיור ולשיש","cat":"ניקיון ובית","ts":205},{"id":"s206","name":"סנו זאוול אקונומיקה ליטר","cat":"ניקיון ובית","ts":206},{"id":"s207","name":"קליה מסיר כתמים בבגדים","cat":"ניקיון ובית","ts":207},{"id":"s208","name":"גורף לשיש (אחד איכותי)","cat":"ניקיון ובית","ts":208},{"id":"s209","name":"סבוניות טובות","cat":"ניקיון ובית","ts":209},{"id":"s210","name":"כריות לכלים","cat":"ניקיון ובית","ts":210},{"id":"s211","name":"סבון כלים פיירי","cat":"ניקיון ובית","ts":211},{"id":"s212","name":"מלח למדיח","cat":"ניקיון ובית","ts":212},{"id":"s213","name":"מטליות חד פעמיות לרצפה","cat":"ניקיון ובית","ts":213},{"id":"s214","name":"אבקת כביסה אליה","cat":"ניקיון ובית","ts":214},{"id":"s215","name":"אבקת כביסה רגילה","cat":"ניקיון ובית","ts":215},{"id":"s216","name":"מרכך כביסה תינוקות היפואלרגני","cat":"ניקיון ובית","ts":216},{"id":"s217","name":"מרכך כביסה רגיל","cat":"ניקיון ובית","ts":217},{"id":"s218","name":"גל כביסה רגיל","cat":"ניקיון ובית","ts":218},{"id":"s219","name":"גל כביסה תינוקות","cat":"ניקיון ובית","ts":219},{"id":"s220","name":"דפי צבע לכביסה","cat":"ניקיון ובית","ts":220},{"id":"s221","name":"טישו נשלף","cat":"ניקיון ובית","ts":221},{"id":"s222","name":"נייר ניגוב","cat":"ניקיון ובית","ts":222},{"id":"s223","name":"שקיות זבל","cat":"ניקיון ובית","ts":223},{"id":"s224","name":"מפות רגילות יומולדת","cat":"יומולדת ואירוח","ts":224},{"id":"s225","name":"כוסות חם יומולדת","cat":"יומולדת ואירוח","ts":225},{"id":"s226","name":"צלחות יומולדת","cat":"יומולדת ואירוח","ts":226},{"id":"s227","name":"נרות + נר מספר","cat":"יומולדת ואירוח","ts":227},{"id":"s228","name":"כפיות חד״פ","cat":"יומולדת ואירוח","ts":228},{"id":"s229","name":"אינגליש קייק","cat":"לחם ומאפים","ts":229},{"id":"s230","name":"תבניות אלומיניום","cat":"ניקיון ובית","ts":230},{"id":"s231","name":"קשיות - תקנה, בישנות יש לכלוכים","cat":"ניקיון ובית","ts":231},{"id":"s232","name":"נייר טואלט לשירותים - נגמר","cat":"ניקיון ובית","ts":232},{"id":"s233","name":"צימוקים - תקנה נגמר","cat":"חטיפים וממתקים","ts":233},{"id":"s234","name":"תמרים - תקנה נגמר","cat":"חטיפים וממתקים","ts":234},{"id":"s235","name":"אגוזי מלך","cat":"חטיפים וממתקים","ts":235},{"id":"s236","name":"פיצוחים","cat":"חטיפים וממתקים","ts":236},{"id":"s237","name":"חוט בלונים","cat":"יומולדת ואירוח","ts":237},{"id":"zatieaq75x1l4olfi2eq","name":"חלב","qty":1,"cat":"חלב וביצים","done":false,"arch":false,"ts":1796213400837}];
+let items=[],db=null,user=null,me='',names={},LK='shopping-items-v1',tt,drag=null,editing=false,pend=false;
+const LEG={'ניקיון והיגיינה':'ניקיון ובית'};
+const cc=i=>{const c=LEG[i.cat]||i.cat;return CATS.some(x=>x[1]===c)?c:'אחר'};
+
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,2800)};
+const persist=()=>{try{localStorage.setItem(LK,JSON.stringify(items))}catch(e){}};
+const W={
+  async add(d){if(db)await db.collection('items').add(d);else{items.push({id:'l'+Date.now()+Math.random(),...d});persist();render()}},
+  async upd(id,p){if(db)await db.doc('items/'+id).update(p);else{Object.assign(items.find(i=>i.id===id)||{},p);persist();render()}},
+  async del(id){if(db)await db.doc('items/'+id).delete();else{items=items.filter(i=>i.id!==id);persist();render()}}
+};
+const guard=async p=>{try{await p}catch(e){toast('לא הצלחנו לשמור. ייתכן שאין לך הרשאת עריכה ברשימה')}};
+
+function parse(s){s=s.trim().replace(/\s+/g,' ');let q=1,m;
+  if(m=s.match(/^(\d{1,3})\s+(.+)$/)){q=+m[1];s=m[2]}else if(m=s.match(/^(.+?)\s+(\d{1,3})$/)){q=+m[2];s=m[1]}
+  return{name:s,qty:q}}
+
+function addItem(raw,cat){
+  const{name,qty}=parse(raw);if(!name)return;
+  const ex=items.find(i=>i.name===name);
+  if(ex){
+    if(ex.arch||ex.done)return guard(W.upd(ex.id,{arch:false,done:false,qty,ts:Date.now()}));
+    return guard(W.upd(ex.id,{qty:(ex.qty||1)+qty}));
+  }
+  return guard(W.add({name,qty,cat:cat||detect(name),done:false,arch:false,by:me,ts:Date.now()}));
+}
+const qtyChg=(i,d)=>{const n=(i.qty||1)+d;if(n>=1)guard(W.upd(i.id,{qty:n}))};
+const unmark=async()=>{const d=items.filter(i=>i.done&&!i.arch);if(!d.length)return;try{for(let k=0;k<d.length;k+=25)await Promise.all(d.slice(k,k+25).map(i=>W.upd(i.id,{done:false})));toast('הסימונים נוקו, הפריטים נשארו ברשימה')}catch(e){toast('לא הצלחנו לשמור. ייתכן שאין לך הרשאת עריכה ברשימה')}};
+const clearDone=()=>guard(Promise.all(items.filter(i=>i.done&&!i.arch).map(i=>W.upd(i.id,{arch:true,done:false}))));
+
+function editName(i,span){
+  if(editing||drag)return;
+  editing=true;
+  const inp=h('input',{class:'ed',value:i.name,enterkeyhint:'done'});
+  let fin=false;
+  const end=async ok=>{
+    if(fin)return;fin=true;editing=false;
+    const v=inp.value.trim().replace(/\s+/g,' ');
+    if(ok&&v&&v!==i.name){
+      if(items.some(x=>x.id!==i.id&&x.name===v))toast('כבר יש פריט בשם הזה');
+      else await guard(W.upd(i.id,{name:v}));
+    }
+    render();
+  };
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();end(true)}else if(e.key==='Escape')end(false)});
+  inp.addEventListener('blur',()=>end(true));
+  span.replaceWith(inp);inp.focus();inp.select();
+}
+function startDrag(e,i,rowEl){
+  if(drag||editing)return;
+  e.preventDefault();
+  const rect=rowEl.getBoundingClientRect(),L=$('#list'),dy=e.clientY-rect.top;
+  const ghost=rowEl.cloneNode(true);
+  ghost.classList.add('ghost');
+  ghost.style.cssText='position:fixed;z-index:30;pointer-events:none;margin:0;width:'+rect.width+'px;left:'+rect.left+'px;top:'+rect.top+'px';
+  document.body.append(ghost);
+  rowEl.classList.add('lift');L.classList.add('drag');
+  drag={cat:null,x:null,y:e.clientY};
+  let raf=0;
+  const over=(x,y)=>{
+    const s=document.elementFromPoint(x,y),sec=s&&s.closest?s.closest('.sec'):null;
+    L.querySelectorAll('.sec.over').forEach(n=>n.classList.remove('over'));
+    if(sec){sec.classList.add('over');drag.cat=sec.dataset.cat}else drag.cat=null;
+  };
+  const move=ev=>{ev.preventDefault();drag.x=ev.clientX;drag.y=ev.clientY;ghost.style.top=(ev.clientY-dy)+'px';over(ev.clientX,ev.clientY)};
+  const tick=()=>{
+    if(!drag)return;
+    const y=drag.y,top=$('header').getBoundingClientRect().bottom+30,bot=innerHeight-70;
+    if(y<top)scrollBy(0,-Math.min(18,(top-y)/3+4));else if(y>bot)scrollBy(0,Math.min(18,(y-bot)/3+4));
+    if(drag.x!=null)over(drag.x,y);
+    raf=requestAnimationFrame(tick);
+  };
+  const end=ev=>{
+    removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+    cancelAnimationFrame(raf);ghost.remove();L.classList.remove('drag');
+    L.querySelectorAll('.sec.over').forEach(n=>n.classList.remove('over'));
+    const cat=ev.type==='pointerup'?drag.cat:null;
+    drag=null;
+    if(cat&&cat!==cc(i))guard(W.upd(i.id,{cat}));
+    render();
+  };
+  addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  tick();
+}
+function row(i){
+  const by=i.by&&i.by!==me&&names[i.by];
+  const r=h('div',{class:'row'+(i.done?' done':'')},
+    h('span',{class:'hdl','aria-label':'גרירה להעברה לקטגוריה',onpointerdown:e=>startDrag(e,i,r)},'⋮⋮'),
+    h('button',{class:'chk','aria-label':'סימון כנקנה',onclick:()=>guard(W.upd(i.id,{done:!i.done}))},i.done?'✓':''),
+    h('div',{class:'nm'},h('span',{class:'ttl',onclick:e=>editName(i,e.currentTarget)},i.name),by?h('small',{},'נוסף ע״י '+by):''),
+    h('div',{class:'qty'},
+      h('button',{'aria-label':'הפחתה',onclick:()=>qtyChg(i,-1)},'−'),
+      h('b',{},String(i.qty||1)),
+      h('button',{'aria-label':'הוספה',onclick:()=>qtyChg(i,1)},'+')),
+    h('button',{class:'x','aria-label':'מחיקה',onclick:()=>guard(W.del(i.id))},'×'));
+  return r;
+}
+function chips(){
+  const q=$('#nm').value.trim(),have=new Set(items.filter(i=>!i.arch).map(i=>i.name));
+  const hist=items.filter(i=>i.arch).sort((a,b)=>(b.ts||0)-(a.ts||0)).map(i=>i.name);
+  const s=[...new Set([...hist,...POP])].filter(n=>!have.has(n)&&(!q||n.includes(q))).slice(0,12);
+  $('#chips').replaceChildren(...s.map(n=>h('button',{type:'button',onclick:()=>{addItem(n);$('#nm').value='';chips()}},'+ '+n)));
+}
+function render(){
+  if(drag||editing){pend=true;return}
+  pend=false;
+  const act=items.filter(i=>!i.arch),todo=act.filter(i=>!i.done),done=act.filter(i=>i.done);
+  $('#cnt').textContent=act.length?done.length+' מתוך '+act.length+' נקנו':'';
+  $('#unm').hidden=!done.length;
+  $('#bar').style.width=act.length?(done.length/act.length*100)+'%':'0';
+  const L=$('#list');L.replaceChildren();
+  if(!act.length)L.append(h('p',{class:'empty'},'הרשימה ריקה. הוסיפו פריט למעלה, למשל: חלב 2'));
+  CATS.forEach(c=>{const g=todo.filter(i=>cc(i)===c[1]);L.append(h('div',{class:'sec'+(g.length?'':' empty'),'data-cat':c[1]},h('h2',{},c[0]+' '+c[1]),...g.map(row)))});
+  if(done.length)L.append(h('h2',{},'✅ נקנו'),...done.map(row),h('button',{class:'clr',onclick:clearDone},'נקה את הנקנו'));
+  chips();
+}
+async function loadNames(){
+  if(!user)return;
+  const ids=[...new Set(items.map(i=>i.by).filter(x=>x&&x!==me&&!(x in names)))];
+  if(!ids.length)return;
+  ids.forEach(id=>names[id]='');
+  try{const ps=await user.profiles(ids);ids.forEach(id=>names[id]=(ps[id]&&ps[id].name)||'');render()}catch(e){}
+}
+const setSt=t=>$('#st').textContent=t;
+
+$('#cat').append(h('option',{value:''},'קטגוריה: אוטומטית'),...CATS.map(c=>h('option',{value:c[1]},c[0]+' '+c[1])));
+$('#nm').addEventListener('input',chips);
+$('#unm').addEventListener('click',unmark);
+$('#f').addEventListener('submit',e=>{e.preventDefault();const v=$('#nm').value;if(!v.trim())return;addItem(v,$('#cat').value);$('#nm').value='';$('#cat').value='';chips()});
+
+(async()=>{
+  render();
+  try{const c=null;if(c&&c.use){db=await c.use('db');user=await c.use('user')}}catch(e){}
+  if(db){
+    try{me=user?await user.id():''}catch(e){me=''}
+    setSt('מתחבר…');
+    const t=setTimeout(()=>setSt('אין חיבור כרגע. ייתכן שהנתונים לא מעודכנים'),10000);
+    db.collection('items').orderBy('ts').onSnapshot(
+      s=>{clearTimeout(t);items=s.docs.map(d=>({id:d.id,...d.data()}));setSt('משותפת · מתעדכנת בזמן אמת');render();loadNames()},
+      ()=>{clearTimeout(t);setSt('שגיאת חיבור')});
+  }else{
+    try{const s=localStorage.getItem(LK);items=s?JSON.parse(s):SEED.slice()}catch(e){items=SEED.slice()}
+    setSt('שמורה במכשיר הזה בלבד');render();
+  }
+})();
+</script>
+</body>
+</html>
